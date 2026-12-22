@@ -10,3 +10,5 @@ Tableau des départs Air France de CDG avec les horaires de briefing PNC, pour l
 Le générateur du compte rendu de la commission hébergement a été déplacé dans le dépôt `atelier-unac` (florianunac.github.io/atelier-unac/) ; `hebergement/` ne contient plus qu'une redirection.
 
 La clé Air France-KLM est stockée dans le secret `AFKL_API_KEY` du dépôt (Settings → Secrets and variables → Actions). Elle n'apparaît ni dans le code ni dans la page.
+
+`noel/` : carte de vœux animée pour la Frame TV de la permanence (page autonome, sans lien avec le tableau).
