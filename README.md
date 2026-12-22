@@ -11,4 +11,4 @@ Le générateur du compte rendu de la commission hébergement a été déplacé 
 
 La clé Air France-KLM est stockée dans le secret `AFKL_API_KEY` du dépôt (Settings → Secrets and variables → Actions). Elle n'apparaît ni dans le code ni dans la page.
 
-`noel/` : carte de vœux animée pour la Frame TV de la permanence (page autonome, sans lien avec le tableau).
+`noel/` : carte de vœux animée pour la Frame TV de la permanence (page autonome, sans lien avec le tableau). `index.html` : le film en boucle (WebGL) ; `simple.html` : version légère, ouverte automatiquement si la TV ne suit pas.
