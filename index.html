@@ -300,6 +300,7 @@
   .hrow.empty{opacity:.5;cursor:default}
   #hub .hfoot{display:flex;align-items:flex-end;justify-content:center;position:relative;margin-top:2vw}
   #hub .hlogo{width:5.6vw;height:auto}
+  #hub .hstale{position:absolute;right:9.2vw;bottom:1.55vw;font-size:.85vw;opacity:.6;white-space:nowrap}
   #hub .hclock2 .colon{animation:colon 2s steps(1) infinite}
   @keyframes colon{50%{opacity:0}}
   #hub .hclock2{position:absolute;right:0;bottom:.6vw;background:rgba(255,255,255,.18);border-radius:.9vw;padding:.7vw 1.5vw;font-size:1.55vw;font-weight:700;font-variant-numeric:tabular-nums}
@@ -325,6 +326,7 @@
     .hrow .b .bon,.hrow .b .bdone{font-size:.74em;letter-spacing:-.01em}
     #hub .hlogo{width:54px}
     #hub .hclock2{font-size:16px;padding:6px 12px;border-radius:10px}
+    #hub .hstale{font-size:10px;right:92px;bottom:12px}
     #hub .hnone{font-size:14px}
   }
   @media (max-width:380px){ .hrow{grid-template-columns:42px 13px 50px 32px 42px 1fr;font-size:13px} .hrow .al .afs{height:11px} }
@@ -338,7 +340,7 @@
     <section><h2><img class="ttl2" src="img/titre-lc.png" alt="LC"></h2><div class="hrows" id="hubLC"></div></section>
     <section><h2><img class="ttl2" src="img/titre-mc.png" alt="MC"></h2><div class="hrows" id="hubMC"></div></section>
   </div>
-  <div class="hfoot"><button class="gear hubgear" id="hubGear" aria-label="Options d'affichage"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><img class="hlogo" src="img/logo-unac-blanc.png" alt="UNAC"><div class="hclock2" id="hubClock">--:--</div></div>
+  <div class="hfoot"><button class="gear hubgear" id="hubGear" aria-label="Options d'affichage"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><img class="hlogo" src="img/logo-unac-blanc.png" alt="UNAC"><div class="hstale" id="hubStale"></div><div class="hclock2" id="hubClock">--:--</div></div>
 </div>
 
 <header>
@@ -494,7 +496,7 @@
   const fmtClock = new Intl.DateTimeFormat("fr-FR",{timeZone:TZ,hour:"2-digit",minute:"2-digit",second:"2-digit"});
   const fmtDate  = new Intl.DateTimeFormat("fr-FR",{timeZone:TZ,weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const fmtHM    = new Intl.DateTimeFormat("fr-FR",{timeZone:TZ,hour:"2-digit",minute:"2-digit"});
-  function tick(){ const n=new Date(); flapCell($("#clock"), fmtHM.format(n), 5); $("#date").textContent=fmtDate.format(n); const hc=$("#hubClock"); if (hc){ const [hh,mm]=fmtHM.format(n).split(":"); const v=`${hh}<span class="colon">:</span>${mm}`; if (hc.dataset.v!==v){ hc.innerHTML=v; hc.dataset.v=v; } } }
+  function tick(){ const n=new Date(); flapCell($("#clock"), fmtHM.format(n), 5); $("#date").textContent=fmtDate.format(n); const hs=$("#hubStale"); if (hs) hs.textContent = (state.provider==="hosted" && state.hostedStale && state.hostedUpdated) ? `Retards mis à jour à ${fmtHM.format(state.hostedUpdated).replace(":","h")}` : ""; const hc=$("#hubClock"); if (hc){ const [hh,mm]=fmtHM.format(n).split(":"); const v=`${hh}<span class="colon">:</span>${mm}`; if (hc.dataset.v!==v){ hc.innerHTML=v; hc.dataset.v=v; } } }
 
   /* Chaîne "YYYY-MM-DDTHH:mm" à l'heure de Paris */
   function parisLocal(d){
@@ -675,8 +677,9 @@
     if (!r.ok) throw new Error("Données en ligne indisponibles pour le moment.");
     const j = await r.json();
     state.hostedUpdated = j.updated ? new Date(j.updated) : null;
-    if (state.hostedUpdated && Date.now() - state.hostedUpdated > 2*3600e3 && !nightPause())
-      throw new Error("Données en ligne non mises à jour depuis " + fmtHM.format(state.hostedUpdated) + ".");
+    // Données anciennes (robot GitHub en retard) : on affiche quand même les vols prévus — horaires et
+    // briefings restent justes — avec une mention discrète de l'heure de dernière mise à jour.
+    state.hostedStale = !!(state.hostedUpdated && Date.now() - state.hostedUpdated > 90*60e3);
     return (j.flights || []).map(f => ({ ...f, sched: new Date(f.sched), rev: f.rev ? new Date(f.rev) : null }));
   }
 
@@ -1299,7 +1302,7 @@
   if (!can) return;
   const hint = document.createElement("div");
   hint.id = "fsHint"; hint.textContent = "Appuyez sur OK pour le plein écran";
-  hint.style.cssText = "position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);z-index:99;background:rgba(0,0,0,.45);color:#fff;font:600 1.05vw 'T1',system-ui,sans-serif;padding:.7em 1.3em;border-radius:2em;transition:opacity .6s;pointer-events:none";
+  hint.style.cssText = "position:fixed;left:50%;bottom:17vh;transform:translateX(-50%);z-index:99;background:rgba(0,0,0,.45);color:#fff;font:600 1.05vw 'T1',system-ui,sans-serif;padding:.7em 1.3em;border-radius:2em;transition:opacity .6s;pointer-events:none";
   const show = () => { if (big() && !isFs()) { document.body.appendChild(hint); hint.style.opacity = 1; clearTimeout(show.t); show.t = setTimeout(() => hint.style.opacity = 0, 8000); } };
   const go = e => {
     if (!big() || isFs()) return;
