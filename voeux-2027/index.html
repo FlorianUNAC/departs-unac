@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’UNAC vous présente ses meilleurs vœux 2027</title>
+<meta name="description" content="Bonne année 2027 ! L’UNAC vous présente ses meilleurs vœux.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#701846">
+<style>
+  html, body { margin: 0; height: 100%; background: #701846; overflow: hidden; }
+  /* la première image reste derrière la vidéo : pas d'éclair noir au démarrage ni au rebouclage */
+  #scene { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: #701846 url(voeux-2027.jpg) center / contain no-repeat; cursor: none; }
+  #scene.souris { cursor: pointer; }
+  video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  #aide {
+    position: fixed; left: 50%; bottom: 5%; transform: translateX(-50%); max-width: 90%; box-sizing: border-box;
+    margin: 0; padding: .6em 1.2em; border: 0; border-radius: 2em; background: rgba(50, 6, 36, .82); color: #fff;
+    font: 600 22px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; text-align: center;
+    opacity: 0; transition: opacity .5s; pointer-events: none;
+  }
+  #aide.visible { opacity: 1; }
+  @media (max-width: 700px) { #aide { font-size: 15px; } }
+</style>
+</head>
+<body>
+<div id="scene">
+  <video id="film" autoplay muted loop playsinline preload="auto" poster="voeux-2027.jpg" aria-label="Film d’animation : l’avion de l’UNAC survole la mer, devient une boule de Noël sur un sapin, puis s’envole pour souhaiter une bonne année 2027.">
+    <source src="voeux-2027-hd.mp4" type="video/mp4">
+  </video>
+</div>
+<p id="aide" role="status"></p>
+<script>
+/* Options dans l'adresse : ?hd=1 force la version légère, ?aide=0 masque le message du début. */
+(function () {
+  var film = document.getElementById('film'), scene = document.getElementById('scene'), aide = document.getElementById('aide');
+  var q = location.search, minuteur, souris, dernier = -1, bloque = 0, HD = 'voeux-2027-hd.mp4';
+
+  function dire(texte, ms) {
+    aide.textContent = texte; aide.className = 'visible';
+    clearTimeout(minuteur); minuteur = setTimeout(function () { aide.className = ''; }, ms);
+  }
+  function lire() { var p = film.play(); if (p && p.catch) p.catch(function () {}); }
+  function versionLegere() {
+    if (!film.getAttribute('src')) return;
+    film.removeAttribute('src'); film.load(); lire();
+  }
+
+  // La HD démarre tout de suite. La 4K, en trois morceaux, se charge derrière et prend le relais au début d'une boucle.
+  var MORCEAUX = ['a', 'b', 'c'], pret = null;
+  var points = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1);
+  var tele = /Tizen|SMART-TV|SmartTV|Web0S/i.test(navigator.userAgent); // une TV 4K annonce souvent 1920 points
+  if (!/[?&]hd=1/.test(q) && (tele || points >= 2000) && window.fetch && window.Promise) {
+    Promise.all(MORCEAUX.map(function (m) {
+      return fetch('voeux-2027-4k.part-' + m).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); });
+    })).then(function (b) { pret = URL.createObjectURL(new Blob(b, { type: 'video/mp4' })); }).catch(function () {});
+  }
+  var avant = 0;
+  film.addEventListener('timeupdate', function () {
+    var t = film.currentTime;
+    if (pret && t < avant - 5) { film.setAttribute('src', pret); pret = null; film.load(); lire(); t = 0; }
+    avant = t;
+  });
+
+  // plein écran et son : les navigateurs exigent un premier appui
+  var refuse = false;
+  function pleinEcran() {
+    var e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen;
+    if (document.fullscreenElement || document.webkitFullscreenElement || !f || refuse) return false;
+    try { var p = f.call(e); if (p && p.catch) p.catch(function () { refuse = true; }); } catch (x) { refuse = true; }
+    return true;
+  }
+  function appui() {
+    var ouvre = pleinEcran();
+    film.muted = ouvre ? false : !film.muted;
+    dire(film.muted ? 'Son coupé' : 'Son activé', 1800);
+    lire(); veille();
+  }
+  scene.addEventListener('click', appui);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ' || e.keyCode === 13) { e.preventDefault(); if (!e.repeat) appui(); }
+  });
+  document.addEventListener('mousemove', function () {
+    scene.className = 'souris'; clearTimeout(souris); souris = setTimeout(function () { scene.className = ''; }, 2500);
+  });
+
+  // empêche la mise en veille quand le navigateur le permet
+  function veille() { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); }
+  veille();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { veille(); lire(); } });
+
+  // affichage permanent : relance la lecture si elle s'arrête ou se fige
+  film.addEventListener('ended', function () { film.currentTime = 0; lire(); });
+  film.addEventListener('error', versionLegere);
+  setInterval(function () {
+    if (document.hidden) return;
+    if (film.currentTime !== dernier) { dernier = film.currentTime; bloque = 0; return; }
+    bloque++;
+    if (film.paused) lire();
+    else if (bloque === 5) versionLegere();                       // 20 s figé : connexion ou décodeur trop juste
+    if (bloque >= 15) { bloque = 0; film.load(); lire(); }        // 1 min : on recharge la vidéo
+  }, 4000);
+
+  if (!/[?&]aide=0/.test(q)) dire('Appuyez sur OK pour le plein écran et le son', 8000);
+  lire();
+})();
+</script>
+</body>
+</html>
