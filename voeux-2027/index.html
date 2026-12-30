@@ -25,7 +25,7 @@
 </head>
 <body>
 <div id="scene">
-  <video id="film" autoplay muted loop playsinline preload="auto" poster="voeux-2027.jpg" aria-label="Film d’animation : l’avion de l’UNAC survole la mer, devient une boule de Noël sur un sapin, puis s’envole. L’UNAC vous présente ses meilleurs vœux 2027.">
+  <video id="film" autoplay muted loop playsinline preload="auto" poster="voeux-2027.jpg" aria-label="Film d’animation : le service de Noël à bord de l’avion de l’UNAC ; la caméra sort par un hublot, l’avion survole la mer la nuit, devient une boule de Noël sur un sapin, puis s’envole. L’UNAC vous présente ses meilleurs vœux 2027.">
     <source src="voeux-2027-hd.mp4" type="video/mp4">
   </video>
 </div>
@@ -46,8 +46,8 @@
     film.removeAttribute('src'); film.load(); lire();
   }
 
-  // La HD démarre tout de suite. La 4K, en trois morceaux, se charge derrière et prend le relais au début d'une boucle.
-  var MORCEAUX = ['a', 'b', 'c'], pret = null;
+  // La HD démarre tout de suite. La 4K, en quatre morceaux, se charge derrière et prend le relais au début d'une boucle.
+  var MORCEAUX = ['a', 'b', 'c', 'd'], pret = null;
   var points = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1);
   var tele = /Tizen|SMART-TV|SmartTV|Web0S/i.test(navigator.userAgent); // une TV 4K annonce souvent 1920 points
   if (!/[?&]hd=1/.test(q) && (tele || points >= 2000) && window.fetch && window.Promise) {
