@@ -12,8 +12,10 @@ function chemin(f){var p=[],s=0;f(function(x,y){var n=p.length;if(n){var d=Math.
 function arc(add,x,y,r,a0,a1){var n=Math.ceil(Math.abs(a1-a0)*r/5);for(var i=0;i<=n;i++){var a=a0+(a1-a0)*i/n;add(x+r*Math.cos(a),y+r*Math.sin(a))}}
 function cub(add,a,b,c,d){for(var i=0;i<=60;i++){var u=i/60,v=1-u;add(v*v*v*a[0]+3*v*v*u*b[0]+3*v*u*u*c[0]+u*u*u*d[0],v*v*v*a[1]+3*v*v*u*b[1]+3*v*u*u*c[1]+u*u*u*d[1])}}
 function deux(x){var r=122,y=HA+r;return chemin(function(add){cub(add,[x-r-12,BA],[x-10,BA-104],[x+r,y+128],[x+r,y]);arc(add,x,y,r,0,-Math.PI);add(x-r,y+14)})}
-var RX=606,RY=BA+10,RR=186,EZ=46;
-var D1=deux(290),D2=deux(986),D7=chemin(function(add){add(1262,BA);add(1428,HA);add(1168,HA)}),D0=chemin(function(add){arc(add,RX,RY,RR,Math.PI+.054,Math.PI*3+.054)});
+// le zéro est un hublot de cabine : plus haut que large, côtés presque droits, coins très arrondis
+var RX=640,RY=BA-15,RA=148,RB=215,RC=142,EZ=46;
+function fenetre(m){var a=RA-m,b=RB-m,r=RC-m;g.beginPath();g.arc(RX-a+r,RY-b+r,r,Math.PI,1.5*Math.PI);g.arc(RX+a-r,RY-b+r,r,-.5*Math.PI,0);g.arc(RX+a-r,RY+b-r,r,0,.5*Math.PI);g.arc(RX-a+r,RY+b-r,r,.5*Math.PI,Math.PI);g.closePath()}
+var D1=deux(290),D2=deux(986),D7=chemin(function(add){add(1262,BA);add(1428,HA);add(1168,HA)}),D0=chemin(function(add){var a=RA-RC,b=RB-RC;add(RX-RA,BA);arc(add,RX-a,RY-b,RC,Math.PI,1.5*Math.PI);arc(add,RX+a,RY-b,RC,1.5*Math.PI,2*Math.PI);arc(add,RX+a,RY+b,RC,0,.5*Math.PI);arc(add,RX-a,RY+b,RC,.5*Math.PI,Math.PI);add(RX-RA,BA-.02)});
 var VOL=chemin(function(add){add(-430,BA);add(1330,BA);cub(add,[1330,BA],[1440,BA],[1490,BA-14],[1560,BA-44]);add(1560+1150,BA-44-493)}),FINV=0;VOL.forEach(function(p){if(p[0]<=1472)FINV=p[2]});
 function pt(p,s){var a=0,b=p.length-1;if(s<=0)return p[0];if(s>=p.l)return p[b];while(b-a>1){var m=a+b>>1;p[m][2]<=s?a=m:b=m}var f=(s-p[a][2])/(p[b][2]-p[a][2]);return[mix(p[a][0],p[b][0],f),mix(p[a][1],p[b][1],f)]}
 function trait(q,p,a,b,ep,c){a=Math.max(0,a);b=Math.min(p.l,b);if(b-a<.5)return;var A=pt(p,a),B=pt(p,b);q.beginPath();q.moveTo(A[0],A[1]);for(var i=0;i<p.length;i++)if(p[i][2]>a&&p[i][2]<b)q.lineTo(p[i][0],p[i][1]);q.lineTo(B[0],B[1]);q.lineWidth=ep;q.lineCap='butt';q.lineJoin='miter';q.miterLimit=4;q.strokeStyle=c;q.stroke()}
@@ -52,15 +54,19 @@ function dessine(TT){
  // l'avion file sur l'horizon ; les chiffres montent de sa traînée
  var u=cl((t-E0)/(E1-E0)),part=Math.max(0,t-S0),s=FINV*(u<.8?u*1.111:1-Math.pow((1-u)/.2,2)*.1112)+(part?1500*Math.pow(part/1.9,2.4):0),p=pt(VOL,Math.min(s,VOL.l)),q2=pt(VOL,s+.86*LAV),h=Math.atan2(q2[1]-p[1],q2[0]-p[0]);
  var re=ss(S0+.5,S0+3,t),deb=re*re*(VOL.l),c=TON,cz=BLANC;
- [[9.2,2.6],[13.8,2.6]].forEach(function(r){var k=(t-r[0])/r[1];if(k<=0||k>=1)return;var a=mix(-420,W+200,k),gr=g.createLinearGradient(a-260,60,a+260,-60),gz=g.createLinearGradient(a-260,60,a+260,-60);[[0,0],[.35,.45],[.5,1],[.65,.45],[1,0]].forEach(function(z){gr.addColorStop(z[0],teinte(TON,z[1]*.8,[236,164,190]));gz.addColorStop(z[0],teinte('#FFFFFF',z[1]))});c=gr;cz=gz});
  var av=p[0],e=function(x,d,k){var m=t-tx(x);return io(m/d)*(1-io((t-S0-.1-k*.16)/1.1))};
- var a1=e(330,1.6,0),a0=e(600,1.8,1),a2=e(1010,1.6,2),a7=e(1400,1.3,3);
- // le zéro est un hublot : le soleil se lève derrière la ligne d'horizon
- if(a0>0){var so=outC((t-tx(600)-.5)/3.4)*(1-inC((t-S0)/1.2));if(so>0){g.save();g.beginPath();g.arc(RX,RY,RR,0,7);g.clip();g.beginPath();g.rect(RX-RR,RY-RR,2*RR,BA-RY+RR);g.clip();g.fillStyle='rgb('+OR+')';g.beginPath();g.arc(RX,BA+126-so*126,110,0,7);g.fill();g.restore()}}
+ var a1=e(330,1.6,0),a0=e(RX,1.8,1),a2=e(1010,1.6,2),a7=e(1400,1.3,3);
+ // le hublot arrive volet fermé ; le volet se lève et découvre le soleil
+ if(a0>0){var so=outC((t-8.1)/2.6)*(1-inC((t-S0)/1.2)),forme=io(a0*1.15),leve=io((t-7.4)/2.1),bas=mix(RY+RB+4,RY-RB-30,leve);
+  g.save();fenetre(EZ/2-2);g.clip();
+  if(so>0){g.save();g.beginPath();g.rect(RX-RA,RY-RB,2*RA,BA-RY+RB);g.clip();g.fillStyle='rgb('+OR+')';g.beginPath();g.arc(RX,BA+110-so*110,90,0,7);g.fill();g.restore()}
+  if(leve<1){var h0=mix(BA,RY-RB,forme),h1=mix(BA,RY+RB,forme);g.beginPath();g.rect(RX-RA,h0,2*RA,h1-h0);g.clip();g.fillStyle='#F7EBF0';g.fillRect(RX-RA,RY-RB-40,2*RA,bas-RY+RB+40);g.fillStyle='#E7B4C7';g.fillRect(RX-RA,bas-10,2*RA,10);
+   g.lineCap='round';g.lineWidth=12;g.strokeStyle='#C98AA3';g.beginPath();g.moveTo(RX-36,bas-50);g.lineTo(RX+36,bas-50);g.stroke();g.lineCap='butt'}
+  g.restore()}
  ligneAvion(deb,Math.min(s,VOL.l),c);trait(g,D1,0,a1*D1.l,EP,c);trait(g,D2,0,a2*D2.l,EP,c);trait(g,D7,0,a7*D7.l,EP,c);
  g.save();g.globalAlpha=.16;g.translate(0,11);trait(g,D0,0,a0*D0.l,EZ,PRUNE);g.restore();trait(g,D0,0,a0*D0.l,EZ,cz);
  // la ligne passe devant le zéro à gauche, derrière à droite
- if(a0>0){g.save();g.beginPath();g.rect(RX-RR-60,BA-60,110,120);g.clip();ligneAvion(deb,Math.min(s,VOL.l),c);g.restore()}
+ if(a0>0){g.save();g.beginPath();g.rect(RX-RA-60,BA-60,110,120);g.clip();ligneAvion(deb,Math.min(s,VOL.l),c);g.restore()}
  if(t>E1)h+=.015*Math.sin((t-E1)*1.35)*ss(E1,E1+1.5,t)*(1-ss(S0-.6,S0,t));
  var l=LAV,d=p[0]>W+60?9999:0;
  couche(2);
